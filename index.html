@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Teleprompter</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ── SCREENS ─────────────────────────────────────────── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+    }
+    .screen.active { display: flex; }
+
+    /* ── INITIAL SCREEN ──────────────────────────────────── */
+    #screen-initial {
+      padding: 24px 20px 32px;
+      gap: 16px;
+      justify-content: flex-start;
+      background: #0a0a0a;
+    }
+
+    .init-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .init-header svg { flex-shrink: 0; }
+
+    .init-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    #script-input {
+      flex: 1;
+      background: #141414;
+      border: 1.5px solid #2a2a2a;
+      border-radius: 14px;
+      color: #f0f0f0;
+      font-size: 16px;
+      line-height: 1.7;
+      padding: 16px;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      min-height: 0;
+    }
+    #script-input:focus { border-color: #555; }
+    #script-input::placeholder { color: #444; }
+
+    #btn-start {
+      width: 100%;
+      padding: 0 20px;
+      height: 58px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    #btn-start:active { background: #ddd; transform: scale(0.98); }
+
+    /* ── TELEPROMPTER SCREEN ─────────────────────────────── */
+    #screen-tp {
+      position: relative;
+      overflow: hidden;
+    }
+
+    #video-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    #cam-placeholder {
+      position: absolute;
+      inset: 0;
+      background: #111;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #cam-placeholder svg { opacity: 0.15; }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      z-index: 2;
+    }
+
+    /* Progress bar */
+    #progress-wrap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.15);
+      z-index: 20;
+    }
+    #progress-fill {
+      height: 100%;
+      background: #fff;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Script area */
+    #script-area {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px 240px;
+      pointer-events: none;
+      gap: 0;
+    }
+
+    .tp-line {
+      width: 100%;
+      text-align: center;
+      line-height: 1.35;
+      transition: font-size 0.2s, color 0.2s, opacity 0.2s;
+    }
+
+    .tp-line.prev {
+      opacity: 0.4;
+      text-shadow: 1px 1px 4px #000;
+      padding-bottom: 14px;
+    }
+
+    .tp-line.curr {
+      color: #fff;
+      font-weight: 700;
+      text-shadow:
+        0 0 30px rgba(255,255,255,0.4),
+        2px 2px 10px rgba(0,0,0,1),
+        -2px -2px 10px rgba(0,0,0,1),
+        2px -2px 10px rgba(0,0,0,1),
+        -2px 2px 10px rgba(0,0,0,1);
+      padding: 6px 0;
+    }
+
+    .tp-line.next {
+      opacity: 0.4;
+      text-shadow: 1px 1px 4px #000;
+      padding-top: 14px;
+    }
+
+    /* ── CONTROLS PANEL ──────────────────────────────────── */
+    #controls {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      z-index: 10;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 12px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 32px;
+    }
+
+    .slider-label {
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      width: 56px;
+      flex-shrink: 0;
+    }
+
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0,0,0,0.5);
+    }
+
+    .slider-val {
+      font-size: 12px;
+      color: #aaa;
+      width: 30px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Primary buttons row */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-nav {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .btn-nav:active { background: rgba(255,255,255,0.28); }
+
+    #btn-play {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #000;
+      font-size: 26px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, transform 0.1s;
+    }
+    #btn-play:active { background: #ccc; transform: scale(0.95); }
+
+    /* Secondary buttons row */
+    .btn-row-sec {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-sec {
+      flex: 1;
+      max-width: 160px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #ccc;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+    .btn-sec:active { background: rgba(255,255,255,0.2); }
+
+    /* Flip camera button */
+    #btn-flip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    #btn-flip:active { background: rgba(255,255,255,0.2); }
+
+    /* End-of-script indicator */
+    #end-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      background: rgba(0,0,0,0.85);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 16px;
+      padding: 20px 32px;
+      text-align: center;
+      display: none;
+    }
+    #end-badge p { font-size: 15px; color: #ccc; margin-top: 6px; }
+    #end-badge strong { font-size: 20px; color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ INITIAL SCREEN ═══════════════ -->
+<div id="screen-initial" class="screen active">
+  <div class="init-header">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+      <rect width="34" height="34" rx="8" fill="#fff"/>
+      <polygon points="13,10 26,17 13,24" fill="#000"/>
+      <rect x="6" y="10" width="4" height="14" rx="2" fill="#000"/>
+    </svg>
+    <h1>Teleprompter</h1>
+  </div>
+
+  <textarea id="script-input"
+    placeholder="Escribe o pega tu guion aquí...&#10;&#10;Cada línea se mostrará una a la vez.&#10;&#10;Puedes usar líneas en blanco para separar secciones."></textarea>
+
+  <button id="btn-start" onclick="startTeleprompter()">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <circle cx="10" cy="10" r="9" stroke="#000" stroke-width="1.5"/>
+      <circle cx="10" cy="10" r="3.5" fill="#000"/>
+    </svg>
+    Iniciar Grabación
+  </button>
+</div>
+
+<!-- ═══════════════ TELEPROMPTER SCREEN ═══════════════ -->
+<div id="screen-tp" class="screen">
+
+  <video id="video-bg" autoplay muted playsinline></video>
+
+  <div id="cam-placeholder">
+    <svg width="80" height="80" viewBox="0 0 80 80" fill="white">
+      <path d="M10 28a6 6 0 0 1 6-6h4l4-6h32l4 6h4a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V28z"/>
+      <circle cx="40" cy="42" r="11" fill="#0a0a0a"/>
+      <circle cx="40" cy="42" r="7" fill="white" opacity=".15"/>
+    </svg>
+  </div>
+
+  <div id="overlay"></div>
+
+  <div id="progress-wrap">
+    <div id="progress-fill"></div>
+  </div>
+
+  <div id="script-area"></div>
+
+  <div id="end-badge">
+    <strong>✓ Fin del guion</strong>
+    <p>Toca Reiniciar para repetir</p>
+  </div>
+
+  <button id="btn-flip" onclick="flipCamera()" aria-label="Cambiar cámara">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+      <circle cx="12" cy="13" r="4"/>
+      <path d="M9.5 10.5 L14.5 10.5 M12 8 L14.5 10.5 L12 13" stroke-width="1.5"/>
+    </svg>
+  </button>
+
+  <!-- Controls Panel -->
+  <div id="controls">
+
+    <div class="slider-row">
+      <span class="slider-label">Fuente</span>
+      <input type="range" id="sl-font" min="18" max="52" value="28"
+        oninput="updateFont(this.value)">
+      <span class="slider-val" id="val-font">28</span>
+    </div>
+
+    <div class="slider-row">
+      <span class="slider-label">Velocidad</span>
+      <input type="range" id="sl-speed" min="1" max="10" value="3"
+        oninput="updateSpeed(this.value)">
+      <span class="slider-val" id="val-speed">3</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-nav" onclick="prevLine()" aria-label="Línea anterior">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <polygon points="14,4 6,10 14,16"/>
+          <rect x="4" y="4" width="3" height="12" rx="1.5"/>
+        </svg>
+      </button>
+
+      <button id="btn-play" onclick="togglePlay()" aria-label="Play/Pausa">
+        <svg id="icon-play" width="26" height="26" viewBox="0 0 26 26" fill="black">
+          <polygon points="8,4 22,13 8,22"/>
+        </svg>
+        <svg id="icon-pause" width="26" height="26" viewBox="0 0 26 26" fill="black" style="display:none">
+          <rect x="5" y="4" width="5" height="18" rx="2"/>
+          <rect x="16" y="4" width="5" height="18" rx="2"/>
+        </svg>
+      </button>
+
+      <button class="btn-nav" onclick="nextLine()" aria-label="Línea siguiente">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <polygon points="6,4 14,10 6,16"/>
+          <rect x="13" y="4" width="3" height="12" rx="1.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="btn-row-sec">
+      <button class="btn-sec" onclick="resetScript()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M2 8a6 6 0 1 0 1.5-4"/>
+          <polyline points="2,4 2,8 6,8"/>
+        </svg>
+        Reiniciar
+      </button>
+      <button class="btn-sec" onclick="editScript()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 2.5a1.41 1.41 0 0 1 2 2L5 13l-3 1 1-3 8-8.5z"/>
+        </svg>
+        Editar guion
+      </button>
+    </div>
+
+  </div><!-- /controls -->
+</div><!-- /screen-tp -->
+
+<script>
+  /* ── STATE ──────────────────────────────────────────── */
+  let lines       = [];
+  let curr        = 0;
+  let playing     = false;
+  let timer       = null;
+  let fontSize    = 28;
+  let speed       = 3;
+  let facing      = 'user';
+  let stream      = null;
+  let wakeLock    = null;
+  let atEnd       = false;
+
+  /* speed 1 → 8 s/línea, speed 10 → 0.8 s/línea */
+  const intervalMs = () => Math.round(9600 - speed * 880);
+
+  /* ── WAKE LOCK ──────────────────────────────────────── */
+  async function acquireWakeLock() {
+    if ('wakeLock' in navigator) {
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') acquireWakeLock();
+  });
+
+  /* ── CAMERA ─────────────────────────────────────────── */
+  async function startCamera() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    const video = document.getElementById('video-bg');
+    const placeholder = document.getElementById('cam-placeholder');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+      video.srcObject = stream;
+      placeholder.style.display = 'none';
+    } catch (e) {
+      placeholder.style.display = 'flex';
+    }
+  }
+
+  async function flipCamera() {
+    facing = facing === 'user' ? 'environment' : 'user';
+    await startCamera();
+  }
+
+  /* ── SCREENS ────────────────────────────────────────── */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  /* ── START ──────────────────────────────────────────── */
+  async function startTeleprompter() {
+    const raw = document.getElementById('script-input').value.trim();
+    if (!raw) { alert('Por favor escribe o pega tu guion primero.'); return; }
+
+    lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (!lines.length) { alert('El guion no contiene texto válido.'); return; }
+
+    curr    = 0;
+    playing = false;
+    atEnd   = false;
+
+    showScreen('screen-tp');
+    setPlayIcon(false);
+    hideEnd();
+    renderLines();
+    updateProgress();
+    await startCamera();
+    await acquireWakeLock();
+  }
+
+  /* ── RENDER ─────────────────────────────────────────── */
+  function renderLines() {
+    const area = document.getElementById('script-area');
+    area.innerHTML = '';
+
+    const prevSz = Math.round(fontSize * 0.68);
+    const currSz = fontSize;
+
+    if (curr > 0) {
+      const el = document.createElement('p');
+      el.className = 'tp-line prev';
+      el.style.fontSize = prevSz + 'px';
+      el.textContent = lines[curr - 1];
+      area.appendChild(el);
+    }
+
+    const el = document.createElement('p');
+    el.className = 'tp-line curr';
+    el.style.fontSize = currSz + 'px';
+    el.textContent = lines[curr];
+    area.appendChild(el);
+
+    if (curr < lines.length - 1) {
+      const el2 = document.createElement('p');
+      el2.className = 'tp-line next';
+      el2.style.fontSize = prevSz + 'px';
+      el2.textContent = lines[curr + 1];
+      area.appendChild(el2);
+    }
+  }
+
+  function updateProgress() {
+    const pct = lines.length > 1 ? (curr / (lines.length - 1)) * 100 : 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  /* ── PLAY / PAUSE ───────────────────────────────────── */
+  function togglePlay() {
+    if (atEnd) { resetScript(); return; }
+    playing = !playing;
+    setPlayIcon(playing);
+    if (playing) startTimer(); else stopTimer();
+  }
+
+  function setPlayIcon(isPlaying) {
+    document.getElementById('icon-play').style.display  = isPlaying ? 'none'  : 'block';
+    document.getElementById('icon-pause').style.display = isPlaying ? 'block' : 'none';
+  }
+
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(advance, intervalMs());
+  }
+
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function advance() {
+    if (curr < lines.length - 1) {
+      curr++;
+      renderLines();
+      updateProgress();
+    } else {
+      stopTimer();
+      playing = false;
+      setPlayIcon(false);
+      atEnd = true;
+      showEnd();
+    }
+  }
+
+  function showEnd() {
+    document.getElementById('end-badge').style.display = 'block';
+  }
+  function hideEnd() {
+    document.getElementById('end-badge').style.display = 'none';
+  }
+
+  /* ── NAVIGATION ─────────────────────────────────────── */
+  function nextLine() {
+    hideEnd();
+    if (curr < lines.length - 1) {
+      curr++;
+      atEnd = false;
+      renderLines();
+      updateProgress();
+      if (playing) startTimer();
+    } else {
+      atEnd = true; showEnd();
+    }
+  }
+
+  function prevLine() {
+    hideEnd();
+    atEnd = false;
+    if (curr > 0) {
+      curr--;
+      renderLines();
+      updateProgress();
+      if (playing) startTimer();
+    }
+  }
+
+  function resetScript() {
+    hideEnd();
+    atEnd = false;
+    curr = 0;
+    renderLines();
+    updateProgress();
+    if (playing) startTimer();
+  }
+
+  /* ── EDIT ───────────────────────────────────────────── */
+  function editScript() {
+    stopTimer();
+    playing = false;
+    setPlayIcon(false);
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    showScreen('screen-initial');
+  }
+
+  /* ── SLIDERS ────────────────────────────────────────── */
+  function updateFont(v) {
+    fontSize = +v;
+    document.getElementById('val-font').textContent = v;
+    if (lines.length) renderLines();
+  }
+
+  function updateSpeed(v) {
+    speed = +v;
+    document.getElementById('val-speed').textContent = v;
+    if (playing) startTimer();
+  }
+</script>
+</body>
+</html>
