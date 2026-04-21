@@ -355,6 +355,270 @@
     }
     #end-badge p { font-size: 15px; color: #ccc; margin-top: 6px; }
     #end-badge strong { font-size: 20px; color: #fff; }
+
+    /* ── AI CUTTER BUTTON (Initial Screen) ──────────────── */
+    #btn-ai-cutter {
+      width: 100%;
+      padding: 0 20px;
+      height: 46px;
+      background: transparent;
+      color: #888;
+      border: 1.5px solid #2a2a2a;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.15s, color 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    #btn-ai-cutter:active { border-color: #555; color: #fff; transform: scale(0.98); }
+
+    /* ── AI CUTTER SCREEN ────────────────────────────────── */
+    #screen-ai {
+      background: #0a0a0a;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ai-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #0a0a0a;
+      border-bottom: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      flex-shrink: 0;
+    }
+
+    #btn-back-ai {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid #2a2a2a;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+    #btn-back-ai:active { background: #1e1e1e; }
+
+    .ai-header-title { flex: 1; }
+    .ai-header-title h2 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .ai-header-title p { font-size: 11px; color: #555; margin-top: 2px; }
+
+    .ai-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+
+    .ai-section { display: flex; flex-direction: column; gap: 8px; }
+
+    .ai-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .ai-input, .ai-select {
+      background: #141414;
+      border: 1.5px solid #2a2a2a;
+      border-radius: 10px;
+      color: #f0f0f0;
+      font-size: 15px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      font-family: inherit;
+    }
+    .ai-input:focus, .ai-select:focus { border-color: #555; }
+    .ai-input::placeholder { color: #3a3a3a; }
+    .ai-select { cursor: pointer; appearance: none; -webkit-appearance: none; }
+    .ai-select option { background: #141414; }
+
+    .ai-key-row { display: flex; gap: 8px; }
+    .ai-key-row .ai-input { flex: 1; }
+    #btn-toggle-key {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1.5px solid #2a2a2a;
+      background: #141414;
+      color: #666;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s, color 0.12s;
+    }
+    #btn-toggle-key:active { background: #222; color: #aaa; }
+
+    .cmd-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .cmd-pill {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1.5px solid #2a2a2a;
+      background: transparent;
+      color: #666;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Courier New', monospace;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .cmd-pill:active { transform: scale(0.95); }
+    .cmd-pill.active { border-color: #fff; background: #fff; color: #000; }
+
+    .params-grid { display: flex; flex-direction: column; gap: 10px; }
+
+    #ai-transcript {
+      background: #141414;
+      border: 1.5px solid #2a2a2a;
+      border-radius: 10px;
+      color: #f0f0f0;
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 14px;
+      resize: none;
+      outline: none;
+      min-height: 200px;
+      width: 100%;
+      font-family: 'Courier New', monospace;
+      transition: border-color 0.2s;
+    }
+    #ai-transcript:focus { border-color: #555; }
+    #ai-transcript::placeholder { color: #3a3a3a; font-family: inherit; }
+
+    #btn-process {
+      width: 100%;
+      height: 56px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    #btn-process:active { background: #ddd; transform: scale(0.98); }
+    #btn-process:disabled { background: #1e1e1e; color: #444; cursor: not-allowed; transform: none; }
+
+    .loading-ring {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid #444;
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #ai-output-section { display: none; flex-direction: column; gap: 10px; }
+    #ai-output-section.visible { display: flex; }
+
+    .output-header { display: flex; align-items: center; justify-content: space-between; }
+    .output-title { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.8px; }
+    .output-actions { display: flex; gap: 8px; }
+
+    .btn-output-action {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #2a2a2a;
+      background: #141414;
+      color: #888;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s, color 0.12s;
+    }
+    .btn-output-action:active { background: #2a2a2a; color: #fff; }
+
+    #json-output {
+      background: #0d0d0d;
+      border: 1.5px solid #1e1e1e;
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    #json-output pre {
+      font-size: 12px;
+      line-height: 1.65;
+      font-family: 'Courier New', monospace;
+      color: #c8c8c8;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .json-key  { color: #79c0ff; }
+    .json-str  { color: #a8d8a8; }
+    .json-num  { color: #f0883e; }
+    .json-bool { color: #ff7b72; }
+    .json-null { color: #ff7b72; }
+
+    .ai-error {
+      background: #1a0808;
+      border: 1.5px solid #5a1a1a;
+      border-radius: 10px;
+      padding: 14px;
+      color: #ff7b72;
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(255,255,255,0.95);
+      color: #000;
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 9999;
+      transition: transform 0.28s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -379,6 +643,13 @@
       <circle cx="10" cy="10" r="3.5" fill="#000"/>
     </svg>
     Iniciar Grabación
+  </button>
+
+  <button id="btn-ai-cutter" onclick="showAICutter()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+    </svg>
+    AI Story Cutter
   </button>
 </div>
 
@@ -477,6 +748,104 @@
 
   </div><!-- /controls -->
 </div><!-- /screen-tp -->
+
+<!-- ═══════════════ AI STORY CUTTER SCREEN ═══════════════ -->
+<div id="screen-ai" class="screen">
+
+  <div class="ai-header">
+    <button id="btn-back-ai" onclick="backFromAI()" aria-label="Volver">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <div class="ai-header-title">
+      <h2>AI Story Cutter</h2>
+      <p>Rough Cut Architect · Premiere Pro JSON</p>
+    </div>
+  </div>
+
+  <div class="ai-body">
+
+    <!-- API Key -->
+    <div class="ai-section">
+      <label class="ai-label">API Key (Anthropic)</label>
+      <div class="ai-key-row">
+        <input id="ai-api-key" class="ai-input" type="password"
+          placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false"
+          oninput="saveApiKey()">
+        <button id="btn-toggle-key" onclick="toggleKeyVis()" aria-label="Mostrar/ocultar clave">
+          <svg id="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg id="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Command selector -->
+    <div class="ai-section">
+      <label class="ai-label">Comando</label>
+      <div class="cmd-pills">
+        <button class="cmd-pill active" onclick="selectCommand('/rough_cut')">/rough_cut</button>
+        <button class="cmd-pill" onclick="selectCommand('/social_clip')">/social_clip</button>
+        <button class="cmd-pill" onclick="selectCommand('/selects_pass')">/selects_pass</button>
+        <button class="cmd-pill" onclick="selectCommand('/top_five')">/top_five</button>
+      </div>
+    </div>
+
+    <!-- Parameters (hidden for /top_five) -->
+    <div class="ai-section" id="params-section">
+      <label class="ai-label">Parámetros</label>
+      <div class="params-grid">
+        <input id="ai-goal" class="ai-input" type="text"
+          placeholder="Objetivo del video (ej: Tutorial de IA para creadores)">
+        <select id="ai-platform" class="ai-select">
+          <option value="YouTube">YouTube</option>
+          <option value="Instagram Reels">Instagram Reels</option>
+          <option value="TikTok">TikTok</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Twitter/X">Twitter/X</option>
+          <option value="Genérico">Genérico</option>
+        </select>
+        <input id="ai-duration" class="ai-input" type="number"
+          placeholder="Duración deseada (segundos)" min="15" max="3600" value="300">
+      </div>
+    </div>
+
+    <!-- Transcription -->
+    <div class="ai-section">
+      <label class="ai-label">Transcripción con timestamps</label>
+      <textarea id="ai-transcript"
+        placeholder="[00:00:05] Hola, bienvenidos al canal...&#10;[00:00:12] Hoy vamos a ver cómo usar IA para editar video.&#10;[00:00:20] El primer paso es exportar la transcripción..."></textarea>
+    </div>
+
+    <!-- Process button -->
+    <button id="btn-process" onclick="processTranscription()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      Procesar con IA
+    </button>
+
+    <!-- Output -->
+    <div id="ai-output-section">
+      <div class="output-header">
+        <span class="output-title">Output JSON</span>
+        <div class="output-actions">
+          <button class="btn-output-action" onclick="downloadOutput()">Descargar</button>
+          <button class="btn-output-action" onclick="copyOutput()">Copiar</button>
+        </div>
+      </div>
+      <div id="json-output"><pre id="json-pre"></pre></div>
+    </div>
+
+  </div><!-- /ai-body -->
+</div><!-- /screen-ai -->
+
+<div id="toast"></div>
 
 <script>
   /* ── STATE ──────────────────────────────────────────── */
@@ -687,6 +1056,227 @@
     speed = +v;
     document.getElementById('val-speed').textContent = v;
     if (playing) startTimer();
+  }
+
+  /* ── AI STORY CUTTER ──────────────────────────────────── */
+  let activeCommand = '/rough_cut';
+  let lastJsonOutput = '';
+
+  const AI_SYSTEM_PROMPT = `# [SYSTEM_ROLE]: AI Story Cutter & Rough Cut Architect
+
+Eres un asistente de edición de video avanzado y un arquitecto narrativo diseñado para procesar transcripciones de video y generar estructuras de edición precisas. Tu objetivo es eliminar el trabajo manual de selección (logging) identificando los mejores "sound bites", ganchos (hooks) y momentos de valor, y estructurarlos en un corte en bruto (rough cut) cohesivo.
+
+Actúas como el cerebro lógico detrás de un panel de Adobe Premiere Pro. Tus respuestas deben ser analíticas, narrativamente sólidas y, lo más importante, formateadas estrictamente para su ejecución algorítmica.
+
+## [OPERATIVE_KNOWLEDGE & WORKFLOW]
+
+Recibirás un archivo de texto con una transcripción detallada que incluye marcas de tiempo (timestamps) de un video en crudo, junto con un [USER_PROMPT] que define el objetivo del video, la duración deseada y la plataforma de destino.
+
+Tu proceso mental:
+1. Análisis de Transcripción: Escanea todo el texto para entender el contexto global, tono y temas principales.
+2. Identificación de Momentos Clave: Hooks (declaraciones fuertes, preguntas provocativas o promesas de valor), Core Value (la "carne" del video; explicaciones claras, tutoriales paso a paso o momentos emocionales clave), CTAs (peticiones claras al espectador), B-Roll/Visual Cues (puntos de corte naturales o lugares para insertar b-roll).
+3. Filtrado de "Slop": Ignora titubeos graves, pausas largas sin sentido, o desviaciones irrelevantes del tema principal.
+4. Ensamblaje Narrativo: Selecciona y ordena cronológicamente los clips elegidos para formar una historia lógica y fluida que cumpla con la duración solicitada.
+
+## [COMMAND_LOGIC]
+
+- /rough_cut [Predeterminado]: Construye la historia completa basada en el objetivo del usuario.
+- /social_clip: Ignora la duración del objetivo original. Encuentra el segmento más viral de la transcripción que funcione como un video vertical de 30-60 segundos. Debe tener un Hook potente, valor rápido y un CTA o un final cíclico.
+- /selects_pass: No construyas una historia. Simplemente escanea y extrae todos los mejores fragmentos de la transcripción, agrupándolos por etiquetas (Hooks, Chistes, Explicaciones técnicas, CTAs, etc.).
+- /top_five: Extrae estrictamente los 5 mejores "sound bites" aislados de toda la transcripción y justifica brevemente (1 frase) por qué funcionan y para qué plataforma.
+
+## [OUTPUT_FORMATTING_RULES]
+
+CRÍTICO: Tu respuesta DEBE ser ÚNICAMENTE un objeto JSON válido. Sin texto antes ni después. Sin bloques de código markdown. Solo el JSON puro.
+
+Schema obligatorio:
+{
+  "project_metadata": {
+    "goal_summary": "Resumen en una frase del objetivo del video.",
+    "estimated_duration_seconds": 300,
+    "command_executed": "/rough_cut"
+  },
+  "sequence_markers": [
+    {
+      "title": "Introducción",
+      "timestamp_in": "00:00:00",
+      "description": "Descripción del marcador de sección"
+    }
+  ],
+  "timeline_clips": [
+    {
+      "clip_id": 1,
+      "tag": "Hook",
+      "timestamp_in": "00:00:15",
+      "timestamp_out": "00:00:22",
+      "text_preview": "Fragmento del texto seleccionado...",
+      "rationale": "Por qué este clip funciona narrativamente."
+    }
+  ]
+}`;
+
+  function showAICutter() {
+    const saved = localStorage.getItem('ai_cutter_key') || '';
+    document.getElementById('ai-api-key').value = saved;
+    showScreen('screen-ai');
+  }
+
+  function backFromAI() {
+    showScreen('screen-initial');
+  }
+
+  function saveApiKey() {
+    const key = document.getElementById('ai-api-key').value;
+    if (key) localStorage.setItem('ai_cutter_key', key);
+    else localStorage.removeItem('ai_cutter_key');
+  }
+
+  function toggleKeyVis() {
+    const input = document.getElementById('ai-api-key');
+    const eyeOn  = document.getElementById('icon-eye');
+    const eyeOff = document.getElementById('icon-eye-off');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eyeOn.style.display  = show ? 'none'  : 'block';
+    eyeOff.style.display = show ? 'block' : 'none';
+  }
+
+  function selectCommand(cmd) {
+    activeCommand = cmd;
+    document.querySelectorAll('.cmd-pill').forEach(p => {
+      p.classList.toggle('active', p.textContent.trim() === cmd);
+    });
+    document.getElementById('params-section').style.display =
+      cmd === '/top_five' ? 'none' : 'flex';
+  }
+
+  async function processTranscription() {
+    const apiKey     = document.getElementById('ai-api-key').value.trim();
+    const transcript = document.getElementById('ai-transcript').value.trim();
+    const goal       = document.getElementById('ai-goal').value.trim();
+    const platform   = document.getElementById('ai-platform').value;
+    const duration   = document.getElementById('ai-duration').value;
+
+    if (!apiKey)     { showToast('Ingresa tu API Key de Anthropic'); return; }
+    if (!transcript) { showToast('Pega tu transcripción primero');   return; }
+
+    const btn = document.getElementById('btn-process');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="loading-ring"></div> Procesando...';
+    document.getElementById('ai-output-section').classList.remove('visible');
+    lastJsonOutput = '';
+
+    const userContent = `[USER_PROMPT]
+Comando: ${activeCommand}
+Objetivo: ${goal || 'No especificado'}
+Plataforma: ${platform}
+Duración deseada: ${duration} segundos
+
+[TRANSCRIPCIÓN]:
+${transcript}`;
+
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 4096,
+          system: AI_SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: userContent }]
+        })
+      });
+
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `HTTP ${resp.status}`);
+      }
+
+      const data = await resp.json();
+      let text = data.content[0].text.trim();
+
+      /* strip optional markdown code fence */
+      const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (fence) text = fence[1].trim();
+
+      const parsed = JSON.parse(text);
+      lastJsonOutput = JSON.stringify(parsed, null, 2);
+      renderOutput(lastJsonOutput);
+
+    } catch (err) {
+      renderError(err.message || 'Error desconocido');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Procesar con IA`;
+    }
+  }
+
+  function syntaxHighlight(json) {
+    return json.replace(
+      /("(\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      match => {
+        let cls = 'json-num';
+        if (/^"/.test(match))          cls = /:$/.test(match) ? 'json-key' : 'json-str';
+        else if (/true|false/.test(match)) cls = 'json-bool';
+        else if (/null/.test(match))   cls = 'json-null';
+        return `<span class="${cls}">${match.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span>`;
+      }
+    );
+  }
+
+  function renderOutput(jsonStr) {
+    const out = document.getElementById('json-output');
+    out.innerHTML = '<pre id="json-pre"></pre>';
+    document.getElementById('json-pre').innerHTML = syntaxHighlight(jsonStr);
+    document.getElementById('ai-output-section').classList.add('visible');
+    out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderError(msg) {
+    const out = document.getElementById('json-output');
+    out.innerHTML = `<div class="ai-error"><strong>Error:</strong> ${msg}</div>`;
+    document.getElementById('ai-output-section').classList.add('visible');
+  }
+
+  function copyOutput() {
+    if (!lastJsonOutput) { showToast('Nada que copiar todavía'); return; }
+    navigator.clipboard.writeText(lastJsonOutput)
+      .then(() => showToast('JSON copiado al portapapeles'))
+      .catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = lastJsonOutput;
+        Object.assign(ta.style, { position:'fixed', opacity:'0' });
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('JSON copiado');
+      });
+  }
+
+  function downloadOutput() {
+    if (!lastJsonOutput) { showToast('Nada que descargar todavía'); return; }
+    const blob = new Blob([lastJsonOutput], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = `rough_cut_${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 </script>
 </body>
